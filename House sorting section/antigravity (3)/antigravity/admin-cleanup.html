@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Cleanup - Firebase Data Reset</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+        }
+
+        .warning strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #004085;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            color: #0056b3;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-danger:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        #log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            display: none;
+        }
+
+        #log.active {
+            display: block;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-success {
+            color: #28a745;
+        }
+
+        .log-error {
+            color: #dc3545;
+        }
+
+        .log-info {
+            color: #17a2b8;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Admin Cleanup Tool</h1>
+        <p style="color: #666; margin-bottom: 20px;">Reset all house sorting data and start fresh</p>
+
+        <div class="warning">
+            <strong>⚠️ WARNING: This action cannot be undone!</strong>
+            This will permanently delete all user house assignments from Firebase and reset the system.
+        </div>
+
+        <div class="info-box">
+            <h3>What will be cleared:</h3>
+            <ul>
+                <li>All user house assignments (<code>users/{userId}/house</code>)</li>
+                <li>All user progress house data (<code>userProgress/{userId}/house</code>)</li>
+                <li>House counter reset to 0 (<code>systemConfig/houseCounter</code>)</li>
+                <li>Your browser's localStorage (userHouse, userHouseName, etc.)</li>
+            </ul>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-danger" id="cleanupBtn" onclick="performCleanup()">
+                🗑️ Clear All Data
+            </button>
+            <button class="btn-secondary" onclick="clearLocalStorageOnly()">
+                🧹 Clear LocalStorage Only
+            </button>
+        </div>
+
+        <button class="btn-success" onclick="window.location.href='index.html'" style="width: 100%; margin-top: 15px;">
+            ← Back to Sorting Page
+        </button>
+
+        <div id="status" class="status"></div>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyD2l1dNww0SamashkgccIxWAvPbZxWU6f0",
+            authDomain: "ai-tutor-3dc0c.firebaseapp.com",
+            databaseURL: "https://ai-tutor-3dc0c-default-rtdb.firebaseio.com",
+            projectId: "ai-tutor-3dc0c",
+            storageBucket: "ai-tutor-3dc0c.firebasestorage.app",
+            messagingSenderId: "746630116917",
+            appId: "1:746630116917:web:881aff8cd4cb33b91d637c"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Logging functions
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            logDiv.classList.add('active');
+            
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            
+            // Auto-scroll to bottom
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        // Clear localStorage only
+        function clearLocalStorageOnly() {
+            if (!confirm('Clear browser localStorage? This will remove:\n- userHouse\n- userHouseName\n- sortingScores\n- userProfile\n- firebaseUserId')) {
+                return;
+            }
+
+            log('Clearing localStorage...', 'info');
+            
+            localStorage.removeItem('userHouse');
+            localStorage.removeItem('userHouseName');
+            localStorage.removeItem('sortingScores');
+            localStorage.removeItem('userProfile');
+            localStorage.removeItem('firebaseUserId');
+            
+            log('✓ localStorage cleared successfully', 'success');
+            showStatus('✓ Browser data cleared! You can now test with existing accounts.', 'success');
+        }
+
+        // Main cleanup function
+        async function performCleanup() {
+            const confirmation = prompt(
+                'This will DELETE ALL house data from Firebase!\n\n' +
+                'Type "DELETE" to confirm:'
+            );
+
+            if (confirmation !== 'DELETE') {
+                log('Cleanup cancelled by user', 'info');
+                return;
+            }
+
+            const btn = document.getElementById('cleanupBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Cleaning...';
+            
+            document.getElementById('log').innerHTML = '';
+            document.getElementById('log').classList.add('active');
+            
+            log('🚀 Starting cleanup process...', 'info');
+
+            try {
+                // Step 1: Get all users
+                log('📋 Fetching all users...', 'info');
+                const usersSnapshot = await database.ref('users').once('value');
+                const users = usersSnapshot.val();
+                
+                if (users) {
+                    const userIds = Object.keys(users);
+                    log(`Found ${userIds.length} users`, 'info');
+
+                    // Step 2: Clear house from each user
+                    log('🗑️ Clearing user house assignments...', 'info');
+                    const updates = {};
+                    
+                    userIds.forEach(userId => {
+                        updates[`users/${userId}/house`] = null;
+                        updates[`userProgress/${userId}/house`] = null;
+                    });
+
+                    await database.ref().update(updates);
+                    log(`✓ Cleared house data for ${userIds.length} users`, 'success');
+                } else {
+                    log('No users found in database', 'info');
+                }
+
+                // Step 3: Reset house counter
+                log('🔄 Resetting house counter...', 'info');
+                await database.ref('systemConfig/houseCounter').set(-1);
+                log('✓ House counter reset to -1 (next user will get index 0)', 'success');
+
+                // Step 4: Clear localStorage
+                log('🧹 Clearing browser localStorage...', 'info');
+                localStorage.removeItem('userHouse');
+                localStorage.removeItem('userHouseName');
+                localStorage.removeItem('sortingScores');
+                localStorage.removeItem('userProfile');
+                localStorage.removeItem('firebaseUserId');
+                log('✓ localStorage cleared', 'success');
+
+                // Success!
+                log('✅ CLEANUP COMPLETE!', 'success');
+                showStatus('✅ All data cleared successfully! You can now test with your existing accounts.', 'success');
+                
+                btn.innerHTML = '✓ Cleanup Complete';
+                btn.classList.remove('btn-danger');
+                btn.classList.add('btn-success');
+
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                showStatus('❌ Cleanup failed. Check the log for details.', 'error');
+                
+                btn.disabled = false;
+                btn.innerHTML = '🗑️ Clear All Data';
+            }
+        }
+
+        // Initial log
+        log('Admin cleanup tool ready', 'info');
+        log('Click "Clear All Data" to reset everything', 'info');
+    </script>
+</body>
+</html>

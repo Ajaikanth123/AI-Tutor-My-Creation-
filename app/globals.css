@@ -1,0 +1,577 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+:root {
+  @apply h-full;
+  transition: background-color 200ms ease-in-out;
+}
+
+
+
+
+
+/* Ensure content visibility */
+.relative-content {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* Enhance UI readability over video */
+/* Enhance UI readability override removed for standard behavior */
+
+/* Cards and containers */
+[class*="rounded"] {
+  backdrop-filter: blur(8px);
+}
+
+/* Ensure text is readable with elegant light colors */
+/* Glass effect for sidebar */
+.sidebar-glass {
+  background: rgba(230, 125, 125, 0.08);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Glass effect hover */
+/* Glass effect hover */
+.glass-hover:hover {
+  background: rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(24px) saturate(200%);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Full-width glassmorphism header */
+.glass-header {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  width: 100%;
+}
+
+/* Icon glow effect - Softened */
+.icon-glow {
+  transition: all 0.3s ease;
+}
+
+.icon-glow:hover {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+  transform: scale(1.05);
+}
+
+/* Analytics icon */
+.analytics-icon {
+  transition: all 0.3s ease;
+}
+
+.analytics-icon:hover {
+  transform: scale(1.05);
+}
+
+/* Sidebar button enhanced - Clean & Modern */
+.sidebar-button {
+  transition: all 0.2s ease !important;
+  border: 1px solid transparent;
+}
+
+.sidebar-button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Active sidebar button - highlighted */
+/* Active sidebar button - highlighted */
+.sidebar-button-active {
+  background: rgba(37, 99, 235, 0.1) !important;
+  /* Primary Blue tint */
+  border: 1px solid rgba(37, 99, 235, 0.3) !important;
+  color: #2563EB !important;
+  /* Primary Blue text */
+}
+
+/* Optimize video performance */
+@media (max-width: 768px) {
+  .video-background {
+    /* On mobile, prioritize performance */
+    min-width: 100%;
+    width: 100%;
+  }
+}
+
+/* Support for ultra-wide screens (21:9) */
+@media (min-aspect-ratio: 21/9) {
+  .video-background {
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* Support for tall screens */
+@media (max-aspect-ratio: 9/16) {
+  .video-background {
+    width: auto;
+    height: 100%;
+  }
+}
+
+/* Theme Color Variables */
+:root[data-theme="green"] {
+  --theme-primary: 34, 197, 94;
+  --theme-primary-dark: 22, 163, 74;
+  --theme-primary-light: 134, 239, 172;
+  --theme-secondary: 241, 250, 238;
+  --theme-tertiary: 22, 101, 52;
+}
+
+:root[data-theme="red"] {
+  --theme-primary: 230, 57, 70;
+  --theme-primary-dark: 164, 22, 26;
+  --theme-primary-light: 239, 68, 68;
+  --theme-secondary: 241, 250, 238;
+  --theme-tertiary: 164, 22, 26;
+}
+
+:root[data-theme="blue"] {
+  --theme-primary: 59, 130, 246;
+  --theme-primary-dark: 37, 99, 235;
+  --theme-primary-light: 147, 197, 253;
+  --theme-secondary: 241, 250, 238;
+  --theme-tertiary: 29, 78, 216;
+}
+
+:root[data-theme="purple"] {
+  --theme-primary: 168, 85, 247;
+  --theme-primary-dark: 147, 51, 234;
+  --theme-primary-light: 216, 180, 254;
+  --theme-secondary: 241, 250, 238;
+  --theme-tertiary: 126, 34, 206;
+}
+
+:root {
+  /* Play & Learn Theme RGB Values */
+  --theme-primary: 37, 99, 235;
+  /* #2563EB */
+  --theme-primary-dark: 30, 64, 175;
+  /* #1E40AF */
+  --theme-primary-light: 96, 165, 250;
+  /* #60A5FA */
+  --theme-secondary: 34, 197, 94;
+  /* #22C55E */
+  --theme-tertiary: 250, 204, 21;
+  /* #FACC15 */
+}
+
+@layer base {
+  :root {
+    /* "Play & Learn" Theme - PERMANENT DARK MODE */
+
+    /* background_dark: #0F172A */
+    --background: 222 47% 11%;
+    /* text_light: #F8FAFC */
+    --foreground: 210 40% 98%;
+
+    --card: 217 33% 17%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+
+    /* primary_blue: #2563EB */
+    --primary: 221 83% 53%;
+    --primary-foreground: 210 40% 98%;
+
+    /* secondary_green: #22C55E */
+    --secondary: 142 71% 45%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    /* accent_yellow */
+    --accent: 48 96% 53%;
+    --accent-foreground: 222 47% 11%;
+
+    /* error_red */
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 221 83% 53%;
+
+    --radius: 1rem;
+  }
+
+  .dark {
+    /* Dark Mode version of Play & Learn */
+    --background: 222 47% 11%;
+    /* text_dark as background */
+    --foreground: 210 40% 98%;
+    /* background_light as text */
+
+    --card: 217 33% 17%;
+    /* Slightly lighter than bg */
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 221 83% 53%;
+    /* Keep primary blue, maybe adjust lightness if needed */
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 142 71% 45%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 48 96% 53%;
+    --accent-foreground: 222 47% 11%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 221 83% 53%;
+  }
+
+  /* Red Selection */
+  ::selection {
+    background-color: #000000;
+    /* Red-500 */
+    color: white;
+  }
+}
+
+/* 
+   SUPERFISTIC GLASSMORPHISM & BLURS 
+   Optimized for Play & Learn Light Theme
+*/
+
+.glass-header {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.02);
+}
+
+
+
+
+/* Neon Glows for specific elements */
+.neon-glow {
+  box-shadow: 0 0 20px rgba(220, 38, 38, 0.6);
+  /* Red light */
+}
+
+.neon-text {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Removed forced light color for Light Mode compatibility */
+  }
+}
+
+@layer utilities {
+  .animate-reverse {
+    animation-direction: reverse;
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+
+  /* Theme-aware utilities */
+  .bg-theme-primary {
+    background-color: rgb(var(--theme-primary));
+    transition: background-color 200ms ease-in-out;
+  }
+
+  .bg-theme-primary-dark {
+    background-color: rgb(var(--theme-primary-dark));
+    transition: background-color 200ms ease-in-out;
+  }
+
+  .bg-theme-primary-light {
+    background-color: rgb(var(--theme-primary-light));
+    transition: background-color 200ms ease-in-out;
+  }
+
+  .bg-theme-secondary {
+    background-color: rgb(var(--theme-secondary));
+    transition: background-color 200ms ease-in-out;
+  }
+
+  .bg-theme-tertiary {
+    background-color: rgb(var(--theme-tertiary));
+    transition: background-color 200ms ease-in-out;
+  }
+
+  .text-theme-primary {
+    color: rgb(var(--theme-primary));
+    transition: color 200ms ease-in-out;
+  }
+
+  .text-theme-tertiary {
+    color: rgb(var(--theme-tertiary));
+    transition: color 200ms ease-in-out;
+  }
+
+  .border-theme-primary {
+    border-color: rgb(var(--theme-primary));
+    transition: border-color 200ms ease-in-out;
+  }
+
+  .border-theme-tertiary {
+    border-color: rgb(var(--theme-tertiary));
+    transition: border-color 200ms ease-in-out;
+  }
+
+  .ring-theme-primary {
+    --tw-ring-color: rgb(var(--theme-primary));
+    transition: --tw-ring-color 200ms ease-in-out;
+  }
+
+  .hover\:bg-theme-primary:hover {
+    background-color: rgb(var(--theme-primary));
+  }
+
+  .hover\:bg-theme-primary-dark:hover {
+    background-color: rgb(var(--theme-primary-dark));
+  }
+
+  .hover\:bg-theme-secondary:hover {
+    background-color: rgb(var(--theme-secondary));
+  }
+}
+
+/* Smooth Page Transitions */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+main {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Smooth navigation transitions */
+a {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Page transition wrapper */
+.page-transition {
+  animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page-transition.fadeIn {
+  animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page-transition.fadeOut {
+  animation: fadeOut 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+  }
+
+  to {
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.8);
+  }
+}
+
+/* Clerk Authentication Components Styling */
+.cl-rootBox,
+.cl-card,
+.cl-socialButtonsBlockButton,
+.cl-formButtonPrimary,
+.cl-footer,
+.cl-internal-b3fm6y {
+  background: white !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  z-index: 50;
+  /* Ensure auth modals sit above other content */
+}
+
+.cl-headerTitle,
+.cl-headerSubtitle,
+.cl-socialButtonsBlockButtonText,
+.cl-formFieldLabel,
+.cl-footerActionText,
+.cl-footerActionLink,
+.cl-identityPreviewText,
+.cl-formFieldLabelRow {
+  color: #1f2937 !important;
+  text-shadow: none !important;
+}
+
+.cl-formFieldInput,
+.cl-input {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  color: #1f2937 !important;
+}
+
+.cl-formButtonPrimary {
+  background: rgb(var(--theme-primary)) !important;
+  color: white !important;
+}
+
+.cl-dividerRow,
+.cl-dividerText {
+  color: #6b7280 !important;
+}
+
+.cl-footerActionLink {
+  color: rgb(var(--theme-primary)) !important;
+  font-weight: 600 !important;
+}
+
+/* Override global text styles for Clerk components */
+.cl-rootBox h1,
+.cl-rootBox h2,
+.cl-rootBox h3,
+.cl-rootBox p,
+.cl-rootBox span,
+.cl-rootBox label,
+.cl-rootBox button {
+  color: #1f2937 !important;
+  text-shadow: none !important;
+}
+
+/* Clerk User Profile Page - Solid Background */
+.cl-userProfile-root,
+.cl-profilePage,
+.cl-profilePage-root,
+.cl-page,
+.cl-page-root {
+  background: white !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.cl-userProfile-root *,
+.cl-profilePage *,
+.cl-page * {
+  background: white !important;
+  backdrop-filter: none !important;
+}
+
+/* Ensure Clerk modals and profile pages have solid backgrounds */
+.cl-modalContent,
+.cl-modalBackdrop {
+  background: rgba(0, 0, 0, 0.5) !important;
+}
+
+.cl-card.cl-userProfile-card {
+  background: white !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Force solid backgrounds on all Clerk components */
+[class*="cl-"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.cl-userButtonPopoverCard,
+.cl-userButtonPopoverMain,
+.cl-userButtonPopoverFooter,
+.cl-userButtonPopoverActions,
+.cl-userButtonPopoverActionButton {
+  background: white !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Specific overrides for user button popup */
+div[class*="userButton"] {
+  background: white !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Override any inherited glass effects */
+.cl-card *,
+.cl-rootBox *,
+[class*="cl-userButton"] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Ensure text is readable */
+.cl-userButtonPopoverCard *,
+.cl-card * {
+  color: #1f2937 !important;
+  text-shadow: none !important;
+}
+
+/* Scrollbar Hiding Utilities */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

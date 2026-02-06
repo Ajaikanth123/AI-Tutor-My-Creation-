@@ -1,0 +1,46 @@
+{
+    "rules": {
+        ".read": true,
+        ".write": true,
+        "userSubscriptions": {
+            ".indexOn": [
+                "userId"
+            ]
+        },
+        "lessonProgress": {
+            ".indexOn": [
+                "userId"
+            ]
+        },
+        "challengeProgress": {
+            ".indexOn": [
+                "userId"
+            ]
+        },
+        "units": {
+            ".indexOn": [
+                "courseId"
+            ]
+        },
+        "lessons": {
+            ".indexOn": [
+                "unitId"
+            ]
+        },
+        "challenges": {
+            ".indexOn": [
+                "lessonId"
+            ]
+        },
+        "challengeOptions": {
+            ".indexOn": [
+                "challengeId"
+            ]
+        },
+        "users": {
+            ".indexOn": [
+                "points"
+            ]
+        }
+    }
+}

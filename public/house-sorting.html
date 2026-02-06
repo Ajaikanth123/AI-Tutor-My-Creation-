@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sorting Ceremony | Illustrated</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --primary-gold: #d6b26e;
+            --primary-glow: rgba(214, 178, 110, 0.6);
+            --ease-cinematic: cubic-bezier(0.25, 1, 0.5, 1);
+
+            /* Theme Defaults (Moonlit) */
+            --theme-color: #a5c9ca;
+            --theme-shadow: #0b1a20;
+            --theme-glow: rgba(165, 201, 202, 0.5);
+        }
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+            /* Custom cursor */
+        }
+
+        body {
+            background-color: #050510;
+            color: var(--primary-gold);
+            font-family: 'Playfair Display', serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            /* Lock body */
+            perspective: 2000px;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1,
+        h2,
+        h3 {
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase;
+            text-align: center;
+            position: relative;
+            z-index: 20;
+            pointer-events: none;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        h1 {
+            font-size: 4rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            background: linear-gradient(to bottom, #fff, var(--primary-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            animation: fadeUp 2s var(--ease-cinematic) forwards 0.5s;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            letter-spacing: 0.4em;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeUp 2s var(--ease-cinematic) forwards 0.8s;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        #cursor-light {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, var(--theme-glow) 0%, transparent 60%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 999;
+            mix-blend-mode: screen;
+            opacity: 0.1;
+            transition: background 1s;
+        }
+
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 0 10px #fff, 0 0 20px var(--theme-color);
+            transition: box-shadow 0.3s;
+        }
+
+        /* --- BACKGROUND SYSTEM --- */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            opacity: 0;
+            transition: opacity 2s ease-in-out, transform 0.1s linear;
+            z-index: 0;
+            transform: scale(1.1);
+            /* Buffer for parallax */
+        }
+
+        .bg-layer.active {
+            opacity: 1;
+        }
+
+        /* Cinematic Overlays */
+        #fog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/fog1.png') repeat-x;
+            background-size: 50% 100%;
+            opacity: 0.4;
+            animation: fogFlow 120s linear infinite;
+            z-index: 1;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+
+        #vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 30%, #000 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        @keyframes fogFlow {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* --- STAGE & SCENES --- */
+        #stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s var(--ease-cinematic), filter 1s var(--ease-cinematic), transform 1s;
+            filter: blur(20px);
+            transform: scale(1.1);
+        }
+
+        .scene.active {
+            opacity: 1;
+            pointer-events: auto;
+            filter: blur(0);
+            transform: scale(1);
+        }
+
+        /* --- CARDS --- */
+        .cards-container {
+            display: flex;
+            gap: 40px;
+            perspective: 1500px;
+        }
+
+        .card {
+            width: 280px;
+            height: 460px;
+            position: relative;
+            border-radius: 140px 140px 20px 20px;
+            /* Arched Window */
+            background: #000;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            transform-style: preserve-3d;
+            transition: all 0.6s var(--ease-cinematic);
+            /* Initial entry state handled by JS/CSS animations */
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.5s var(--ease-cinematic), filter 0.8s;
+            filter: brightness(0.8) sepia(0.2) contrast(1.1);
+        }
+
+        .card-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 60%);
+            border-radius: inherit;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.5s;
+        }
+
+        .card-title {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            color: #fff;
+            font-size: 1.2rem;
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 20px var(--theme-color);
+            transform: translateY(10px);
+            opacity: 0.8;
+            transition: 0.5s;
+        }
+
+        /* HOVER EFFECTS */
+        .card:hover {
+            transform: translateY(-20px) scale(1.02);
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.9), 0 0 30px var(--theme-glow);
+            z-index: 100;
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.15);
+            filter: brightness(1.2) sepia(0) contrast(1.2);
+        }
+
+        .card:hover .card-title {
+            transform: translateY(0);
+            opacity: 1;
+            color: var(--primary-gold);
+        }
+
+        .card:hover .card-overlay {
+            border-color: var(--primary-gold);
+            box-shadow: inset 0 0 30px var(--theme-glow);
+        }
+
+        /* --- BUTTONS --- */
+        .btn-main {
+            padding: 1.2rem 3.5rem;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.2em;
+            color: var(--primary-gold);
+            background: transparent;
+            border: 1px solid rgba(214, 178, 110, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: 0.5s;
+            margin-top: 2rem;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6));
+        }
+
+        .btn-main::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: 0.6s;
+        }
+
+        .btn-main:hover {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 20px var(--primary-glow);
+            color: #fff;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-main:hover::before {
+            left: 100%;
+        }
+
+        /* --- RESULT SCREEN --- */
+        #result-content {
+            text-align: center;
+        }
+
+        .crest-large {
+            font-size: 8rem;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 0 40px var(--theme-color));
+            /* animation: float 6s ease-in-out infinite; Removed per user request */
+        }
+
+        /* --- ENTRANCE ANIMATIONS --- */
+        .scene.active .card {
+            animation: enterCard 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .scene.active .card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .scene.active .card:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .scene.active .card:nth-child(3) {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes enterCard {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- PET SELECTION --- */
+        #s-pets h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        #s-pets h2 {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 3rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        .pet-card {
+            width: 250px;
+            height: 400px;
+            margin: 0 15px;
+            background: linear-gradient(180deg, rgba(20, 20, 30, 0.9), rgba(0, 0, 0, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 200px 200px 20px 20px;
+            /* Arch shape */
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .pet-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 30px rgba(214, 178, 110, 0.3);
+        }
+
+        .pet-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.4s;
+            filter: grayscale(0.3) brightness(0.7);
+            z-index: 0;
+        }
+
+        .pet-card:hover .pet-img {
+            filter: grayscale(0) brightness(1.1);
+            transform: scale(1.1);
+        }
+
+        .pet-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 1), transparent);
+            z-index: 1;
+        }
+
+        .pet-label {
+            position: relative;
+            z-index: 2;
+            font-family: 'Cinzel';
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .btn-pet {
+            position: relative;
+            z-index: 2;
+            padding: 0.8rem 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.5);
+            color: #ccc;
+            font-family: 'Cinzel';
+            letter-spacing: 0.1em;
+            transition: 0.3s;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .pet-card:hover .btn-pet {
+            opacity: 1;
+            transform: translateY(0);
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+        }
+
+        .crystal-ball-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('crystal-ball-transparent.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 2s ease;
+            pointer-events: none;
+        }
+
+        .scene.active .crystal-ball-bg {
+            opacity: 1;
+            /* Removed transform scale to keep it simple as requested, or can add subtle breathe if not conflicting with "no fixed container" */
+            animation: breathe 6s infinite ease-in-out;
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- VISUAL LAYERS -->
+    <div id="cursor-light"></div>
+    <div id="cursor-dot"></div>
+
+    <!-- BACKGROUNDS -->
+    <div id="bg-intro" class="bg-layer active"
+        style="background-image: url('https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=2544')"></div>
+    <div id="bg-forest" class="bg-layer" style="background-image: url('moonlit.png')"></div> <!-- Fallback or local -->
+    <div id="bg-ruins" class="bg-layer"
+        style="background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=2568')"></div>
+    <div id="bg-shadow" class="bg-layer" style="background-image: url('shadow-bg-final.png')"></div>
+
+    <div id="fog"></div>
+    <div id="vignette"></div>
+
+    <!-- MAIN STAGE -->
+    <div id="stage">
+
+        <!-- SCENE 1: INTRO -->
+        <section id="s-intro" class="scene active">
+            <h1>The Sorting Ceremony</h1>
+            <h2>Let the Magic Choose</h2>
+            <button class="btn-main" onclick="goToPathSelection()">Choose Your House</button>
+        </section>
+
+        <!-- SCENE 2: PATH SELECTION -->
+        <section id="s-path" class="scene">
+            <h2>Choose Your Path</h2>
+            <div class="cards-container">
+                <div class="card" onclick="choosePath('forest')">
+                    <img class="card-img" src="moonlit.png"
+                        onerror="this.src='https://images.unsplash.com/photo-1440658172029-9d9e5cdadd8c?q=80&w=2000'">
+                    <div class="card-overlay"></div>
+                    <div class="card-title">Moonlight Forest</div>
+                </div>
+                <div class="card" onclick="choosePath('ruins')">
+                    <img class="card-img" src="ancient ruins.png"
+                        onerror="this.src='https://images.unsplash.com/photo-1599940824399-b87987ceb72a?q=80&w=2000'">
+                    <div class="card-overlay"></div>
+                    <div class="card-title">Ancient Ruins</div>
+                </div>
+                <div class="card" onclick="choosePath('shadow')">
+                    <img class="card-img" src="shadowed lane.png"
+                        onerror="this.src='https://images.unsplash.com/photo-1550989460-0adf9ea622e2?q=80&w=2000'">
+                    <div class="card-overlay"></div>
+                    <div class="card-title">Shadowed Lane</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCENE 3: HOUSE SELECTION (Dynamic) -->
+        <section id="s-houses" class="scene">
+            <h2>Select Your Artifact</h2>
+            <div class="cards-container" id="house-cards-area">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- SCENE 4: RESULT -->
+        <section id="s-result" class="scene">
+            <div class="crystal-ball-bg"></div>
+            <div id="result-content">
+                <!-- Image removed, now handled by background layer -->
+                <h2
+                    style="font-size: 1.5rem; letter-spacing: 0.2em; color: #fff; text-shadow: 0 0 20px var(--theme-color); margin-bottom: 2rem;">
+                    “The crystal knows where you belong.”
+                </h2>
+                <button class="btn-main" onclick="goToHousePage()">Reveal My House</button>
+            </div>
+        </section>
+
+        <!-- SCENE 5: PET SELECTION -->
+        <section id="s-pets" class="scene">
+            <h1>If you were attending POWER HOUSE,<br>which pet would you choose?</h1>
+            <h2>Choose a category to continue</h2>
+            <div class="cards-container">
+                <!-- CAT -->
+                <div class="pet-card" onclick="selectPet('cat', event)">
+                    <img class="pet-img" src="pet-cat.png">
+                    <div class="pet-overlay"></div>
+                    <div class="pet-label">Cats</div>
+                    <button class="btn-pet">Select</button>
+                </div>
+                <!-- TOAD -->
+                <div class="pet-card" onclick="selectPet('toad', event)">
+                    <img class="pet-img" src="pet-toad.png">
+                    <div class="pet-overlay"></div>
+                    <div class="pet-label">Toads</div>
+                    <button class="btn-pet">Select</button>
+                </div>
+                <!-- OWL -->
+                <div class="pet-card" onclick="selectPet('owl', event)">
+                    <img class="pet-img" src="owl.png">
+                    <div class="pet-overlay"></div>
+                    <div class="pet-label">Owls</div>
+                    <button class="btn-pet">Select</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Font Awesome - Using CDN with proper CORS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        crossorigin="anonymous">
+
+    <script>
+        // --- FIREBASE CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyD2l1dNww0SamashkgccIxWAvPbZxWU6f0",
+            authDomain: "ai-tutor-3dc0c.firebaseapp.com",
+            databaseURL: "https://ai-tutor-3dc0c-default-rtdb.firebaseio.com",
+            projectId: "ai-tutor-3dc0c",
+            storageBucket: "ai-tutor-3dc0c.firebasestorage.app",
+            messagingSenderId: "746630116917",
+            appId: "1:746630116917:web:881aff8cd4cb33b91d637c"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Houses array matching Duolingo clone
+        const HOUSES = ['Sapphire', 'Amber', 'Slytherin', 'Crimson'];
+
+        // Round Robin House Assignment
+        async function getNextHouseRoundRobin() {
+            const counterRef = database.ref('systemConfig/houseCounter');
+
+            // Use transaction for atomic increment
+            const result = await counterRef.transaction((currentCounter) => {
+                // Start at 0 if null, otherwise increment
+                if (currentCounter === null) {
+                    return 0;
+                }
+                return (currentCounter + 1) % 4;
+            });
+
+            // The transaction returns the NEW value after increment
+            // So we use that value directly as the house index
+            const houseIndex = result.snapshot.val();
+            const assignedHouse = HOUSES[houseIndex];
+
+            console.log('Round-robin - Counter value:', houseIndex, '| Assigned house:', assignedHouse, '| Houses array:', HOUSES);
+            return assignedHouse;
+        }
+
+        // Save house to Firebase user profile
+        async function saveHouseToFirebase(userId, houseName) {
+            const updates = {};
+            updates[`users/${userId}/house`] = houseName;
+            updates[`userProgress/${userId}/house`] = houseName;
+            await database.ref().update(updates);
+        }
+
+        // --- INIT: Capture User ID from Duolingo Clone ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const passedUserId = urlParams.get('userId');
+        if (passedUserId) {
+            console.log("Received User ID:", passedUserId);
+            localStorage.setItem('firebaseUserId', passedUserId);
+        }
+
+        // --- CHECK IF USER ALREADY HAS A HOUSE ---
+        // DISABLED: This check is now done by the React wrapper page
+        // The HTML is only loaded when user needs sorting
+        async function checkExistingHouse() {
+            // Check localStorage first
+            const localHouse = localStorage.getItem('userHouse');
+            if (localHouse) {
+                console.log('Found existing house in localStorage:', localHouse);
+                return localHouse;
+            }
+
+            // Check Firebase if user is logged in
+            try {
+                const userId = localStorage.getItem('firebaseUserId');
+                if (userId && typeof firebase !== 'undefined' && firebase.database) {
+                    const snapshot = await firebase.database().ref(`users/${userId}/house`).once('value');
+                    const firebaseHouse = snapshot.val();
+                    if (firebaseHouse) {
+                        console.log('Found existing house in Firebase:', firebaseHouse);
+                        // Sync to localStorage
+                        localStorage.setItem('userHouse', firebaseHouse.toLowerCase());
+                        return firebaseHouse.toLowerCase();
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking Firebase house:', error);
+            }
+
+            return false;
+        }
+
+        // Run check on page load
+        // DISABLED: This check is now handled by the React wrapper (house-sorting/page.tsx)
+        // which checks Firebase for the current user. This localStorage check can contain
+        // stale data from a previous user and cause issues.
+        // window.addEventListener('DOMContentLoaded', async () => {
+        //     console.log("House sorting page loaded - checking for existing house...");
+        //
+        //     const existingHouse = await checkExistingHouse();
+        //     if (existingHouse) {
+        //         console.log('User already has a house, redirecting to reveal page...');
+        //         window.top.location.href = `/house-reveal?house=${existingHouse}`;
+        //     } else {
+        //         console.log("User needs house sorting - ready for ceremony");
+        //     }
+        // });
+
+        // --- DATA CONFIGURATION ---
+        const gameData = {
+            forest: {
+                bg: 'bg-forest',
+                theme: { color: '#a5c9ca', shadow: '#0b1a20', glow: 'rgba(165, 201, 202, 0.5)' },
+                points: { amber: 2, sapphire: 1, crimson: 1 },
+                houses: [
+                    { id: 'white-moon', name: 'White Moon', img: 'white moon.jpg', crest: 'white moon.jpg', points: { amber: 2, sapphire: 1, crimson: 1 } },
+                    { id: 'red-moon', name: 'Red Moon', img: 'red moon.jpg', crest: 'red moon.jpg', points: { crimson: 2, slytherin: 1, amber: 1 } },
+                    { id: 'blue-moon', name: 'Blue Moon', img: 'bule moon.jpg', crest: 'bule moon.jpg', points: { sapphire: 2, amber: 1, slytherin: 1 } }
+                ]
+            },
+            ruins: {
+                bg: 'bg-ruins',
+                theme: { color: '#d6b26e', shadow: '#1a1205', glow: 'rgba(214, 178, 110, 0.6)' },
+                points: { sapphire: 2, amber: 1, slytherin: 1 },
+                houses: [
+                    { id: 'blade', name: 'The Blade', img: 'the blade.jpg', crest: 'the blade.jpg', points: { crimson: 2, sapphire: 1, slytherin: 1 } },
+                    { id: 'chalice', name: 'The Chalice', img: 'chalice.jpg', crest: 'chalice.jpg', points: { amber: 2, sapphire: 1, crimson: 1 } },
+                    { id: 'scroll', name: 'The Scroll', img: 'scroll.jpeg', crest: 'scroll.jpeg', points: { sapphire: 2, amber: 1, slytherin: 1 } }
+                ]
+            },
+            shadow: {
+                bg: 'bg-shadow',
+                theme: { color: '#8e44ad', shadow: '#10051a', glow: 'rgba(142, 68, 173, 0.5)' },
+                points: { slytherin: 2, crimson: 1, amber: 1 },
+                houses: [
+                    { id: 'vampire-castle', name: 'Vampire Castle', img: 'castle.jpg', crest: 'castle.jpg', points: { slytherin: 2, sapphire: 1, crimson: 1 } },
+                    { id: 'black-flame', name: 'Black Flame', img: 'flame.png', crest: 'flame.png', points: { crimson: 2, slytherin: 1, amber: 1 } },
+                    { id: 'veiled-crown', name: 'Veiled Crown', img: 'crown.jpg', crest: 'crown.jpg', points: { slytherin: 2, sapphire: 1, amber: 1 } }
+                ]
+            },
+            pets: {
+                cat: { points: { crimson: 2, slytherin: 2 } },
+                toad: { points: { amber: 2, slytherin: 2 } },
+                owl: { points: { sapphire: 2, amber: 2 } }
+            }
+        };
+
+        // --- STATE MANAGEMENT ---
+        let scores = { crimson: 0, slytherin: 0, sapphire: 0, amber: 0 };
+        // Track full objects or IDs to enable hierarchical tie-breaking
+        let selections = {
+            layer1: null, // path key
+            layer2: null, // house index
+            layer3: null  // pet id
+        };
+
+        // Helper to add points
+        function addPoints(pointsObj, targetScores = scores) {
+            for (const [house, val] of Object.entries(pointsObj)) {
+                if (targetScores[house] !== undefined) {
+                    targetScores[house] += val;
+                }
+            }
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function transitionScene(currId, nextId, bgId) {
+            // Fade out current
+            document.querySelectorAll('.scene.active').forEach(el => el.classList.remove('active'));
+
+            // Background switch
+            if (bgId) {
+                document.querySelectorAll('.bg-layer').forEach(bg => bg.classList.remove('active'));
+                document.getElementById(bgId).classList.add('active');
+            }
+
+            // Cinematic delay for next scene
+            setTimeout(() => {
+                const next = document.getElementById(nextId);
+                next.classList.add('active');
+
+                // Reset animation state for child cards to re-play entrance
+                const cards = next.querySelectorAll('.card');
+                cards.forEach(c => {
+                    c.style.animation = 'none';
+                    c.offsetHeight; /* trigger reflow */
+                    c.style.animation = ''; // Revert to CSS definition
+                });
+            }, 800);
+        }
+
+        function goToPathSelection() {
+            transitionScene('s-intro', 's-path', null); // Keep intro BG or switch? Let's keep intro BG for path selection or neutral? 
+            // NOTE: Requirement says "Each card must open a different house-selection scene". Visual style changes per path.
+            // Let's keep intro bg for path selection, then specific bg for houses.
+        }
+
+        function choosePath(pathKey) {
+            // Reset state on start
+            scores = { crimson: 0, slytherin: 0, sapphire: 0, amber: 0 };
+            selections = { layer1: pathKey, layer2: null, layer3: null };
+
+            const data = gameData[pathKey];
+            addPoints(data.points); // Layer 1 scoring
+
+            // 1. Update CSS Theme Variables
+            const r = document.querySelector(':root');
+            r.style.setProperty('--theme-color', data.theme.color);
+            r.style.setProperty('--theme-shadow', data.theme.shadow);
+            r.style.setProperty('--theme-glow', data.theme.glow);
+
+            // 2. Build House Cards
+            const container = document.getElementById('house-cards-area');
+            container.innerHTML = ''; // Clear
+
+            data.houses.forEach((house, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                // Inline onclick with direct object reference is tricky, use index
+                card.onclick = () => selectHouse(pathKey, index);
+
+                // Image handling with fallback
+                const imgSrc = house.img;
+                const fallback = house.fallback || 'https://images.unsplash.com/photo-1614036634955-8f1f9538bcfa?q=80&w=1000';
+
+                card.innerHTML = `
+                    <img class="card-img" src="${imgSrc}" onerror="this.src='${fallback}'">
+                    <div class="card-overlay"></div>
+                    <div class="card-title">${house.name}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            // 3. Transition to House Scene
+            transitionScene('s-path', 's-houses', data.bg);
+        }
+
+        function selectHouse(pathKey, index) {
+            const house = gameData[pathKey].houses[index];
+            selections.layer2 = index;
+            addPoints(house.points); // Layer 2 scoring
+
+            transitionScene('s-houses', 's-pets', null); // Keep path BG or default? Keeping path BG.
+        }
+
+        // REMOVED: calculateWinner function - now using pure round-robin
+        // The sorting ceremony is for user experience only
+        // Houses are assigned in rotation: Sapphire → Amber → Slytherin → Crimson
+
+        function getHouseDetails(houseKey) {
+            const map = {
+                crimson: { name: 'House Crimson', color: '#800000', crest: 'CRIMSON.png' }, // Deep Red
+                slytherin: { name: 'House Slytherin', color: '#2ecc71', crest: 'SLYTHERIN.png' }, // Green
+                sapphire: { name: 'House Sapphire', color: '#2980b9', crest: 'SAPPHIRE.png' }, // Blue
+                amber: { name: 'House Amber', color: '#f39c12', crest: 'AMBER.png' } // Orange
+            };
+            return map[houseKey];
+        }
+
+        function showResult(winnerKey) {
+            const details = getHouseDetails(winnerKey);
+
+            const r = document.querySelector(':root');
+            r.style.setProperty('--theme-color', details.color);
+            r.style.setProperty('--theme-glow', details.color);
+
+            transitionScene('s-pets', 's-result', null);
+        }
+
+        // --- VISUAL FX: PARALLAX & TILT ---
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+
+            // Cursor
+            const dot = document.getElementById('cursor-dot');
+            const light = document.getElementById('cursor-light');
+            dot.style.transform = `translate(${x}px, ${y}px)`;
+            light.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+
+            // Background Parallax
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            const dx = (x - cx) * 0.015; // Subtle movement
+            const dy = (y - cy) * 0.015;
+
+            document.querySelectorAll('.bg-layer.active').forEach(bg => {
+                bg.style.transform = `scale(1.1) translate(${dx}px, ${dy}px)`;
+            });
+
+            // 3D Card Tilt
+            document.querySelectorAll('.scene.active .card').forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const cardX = rect.left + rect.width / 2;
+                const cardY = rect.top + rect.height / 2;
+
+                // Distance check for performance
+                const dist = Math.sqrt((x - cardX) ** 2 + (y - cardY) ** 2);
+
+                if (dist < 600) {
+                    const rotateY = (x - cardX) / 20;
+                    const rotateX = -(y - cardY) / 20;
+                    card.style.transform = `translateY(0) perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+                } else {
+                    // Reset to hover state logic handled by CSS is tricky if inline style overrides.
+                    // We simply remove the inline transform to let CSS hover take over if mouse leaves area
+                    card.style.transform = '';
+                }
+            });
+        });
+
+        function goToPets() {
+            transitionScene('s-result', 's-pets', null);
+        }
+
+        async function goToHousePage() {
+            // Show loading state
+            const btn = document.querySelector('#s-result .btn-main');
+            if (btn) {
+                btn.textContent = 'Sorting...';
+                btn.disabled = true;
+            }
+
+            try {
+                // Get user ID from localStorage (set by Duolingo clone sign-in)
+                let userId = localStorage.getItem('firebaseUserId');
+
+                // If no userId, generate a temporary one
+                if (!userId) {
+                    userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('firebaseUserId', userId);
+                }
+
+                // Pure Round Robin: Get next house from Firebase counter (ignoring scores)
+                const houseName = await getNextHouseRoundRobin();
+                console.log('Round-robin assigned house:', houseName);
+
+                // Convert to proper house name format
+                const houseNameMap = {
+                    'Sapphire': 'sapphire',
+                    'Amber': 'amber',
+                    'Slytherin': 'slytherin',
+                    'Crimson': 'crimson'
+                };
+                const winnerKey = houseNameMap[houseName] || houseName.toLowerCase();
+
+                // Save house to Firebase
+                await saveHouseToFirebase(userId, houseName);
+
+                // Save to localStorage for the reveal page
+                localStorage.setItem('userHouse', winnerKey);
+                localStorage.setItem('userHouseName', houseName);
+
+                // Also save the scores for reference (even though not used for assignment)
+                localStorage.setItem('sortingScores', JSON.stringify(scores));
+
+                // Navigate to reveal page (Next.js route)
+                window.top.location.href = `/house-reveal?house=${winnerKey}`;
+            } catch (error) {
+                console.error('Error assigning house:', error);
+                // Fallback: random assignment if Firebase fails
+                const randomHouse = HOUSES[Math.floor(Math.random() * HOUSES.length)];
+                const houseNameMap = {
+                    'Sapphire': 'sapphire',
+                    'Amber': 'amber',
+                    'Slytherin': 'slytherin',
+                    'Crimson': 'crimson'
+                };
+                const winnerKey = houseNameMap[randomHouse] || randomHouse.toLowerCase();
+                localStorage.setItem('userHouse', winnerKey);
+                localStorage.setItem('userHouseName', randomHouse);
+                localStorage.setItem('sortingScores', JSON.stringify(scores));
+                window.top.location.href = `/house-reveal?house=${winnerKey}`;
+            }
+        }
+
+        function selectPet(petId, event) {
+            selections.layer3 = petId;
+
+            // Visual feedback
+            const card = event.currentTarget;
+            card.style.transform = 'scale(0.95)';
+
+            // Show the result scene (house will be assigned on "Reveal My House" click)
+            setTimeout(() => {
+                // Just transition to result scene, no calculation needed
+                transitionScene('s-pets', 's-result', null);
+            }, 600);
+        }
+
+    </script>
+</body>
+
+</html>

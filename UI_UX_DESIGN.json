@@ -1,0 +1,117 @@
+{
+    "ui_ux_goal": "maximize_student_convergence_and_focus",
+    "design_stage": "prototype_pitch",
+    "core_design_philosophy": {
+        "principle": "single_continuous_learning_space",
+        "avoid": [
+            "page_jump_feel",
+            "traditional_dashboard_layout",
+            "card_overload",
+            "academic_ui_aesthetics"
+        ],
+        "inspiration": [
+            "game_hubs",
+            "code_editors",
+            "focus_apps"
+        ]
+    },
+    "global_layout_system": {
+        "layout_type": "persistent_frame",
+        "structure": {
+            "left_zone": "context_strip",
+            "center_zone": "active_learning_space",
+            "right_zone": "status_and_resources"
+        },
+        "behavior": "zones_update_content_without_full_page_reload"
+    },
+    "navigation_model": {
+        "type": "state_based_navigation",
+        "rules": [
+            "no_traditional_navbar",
+            "no_page_titles",
+            "navigation_changes_state_not_page",
+            "learning_flow_never_visually_resets"
+        ],
+        "primary_actions": [
+            "continue",
+            "retry",
+            "explain",
+            "challenge"
+        ]
+    },
+    "visual_identity": {
+        "style": "calm_futuristic",
+        "tone": "serious_but_not_academic",
+        "color_logic": {
+            "background": "dark_muted_gradient",
+            "focus_elements": "soft_glow_accent",
+            "errors": "low_saturation_warning",
+            "success": "minimal_positive_feedback"
+        },
+        "typography": {
+            "font_style": "modern_humanist",
+            "line_length": "short",
+            "reading_priority": "concept_over_decoration"
+        }
+    },
+    "interaction_patterns": {
+        "primary_pattern": "flow_forward_only",
+        "rules": [
+            "no_back_button_during_active_tasks",
+            "interruptions_are_minimized",
+            "animations_are_functional_not_decorative"
+        ],
+        "feedback_timing": {
+            "correct_answer": "subtle_immediate",
+            "wrong_answer": "delayed_explanatory",
+            "resource_loss": "quiet_not_punitive"
+        }
+    },
+    "consistency_across_pages": {
+        "applies_to": [
+            "onboarding",
+            "quest_selection",
+            "concept_explanation",
+            "quiz_attempt",
+            "failure_recovery",
+            "store",
+            "progress_view"
+        ],
+        "shared_elements": [
+            "persistent_status_strip",
+            "same_button_positions",
+            "same_color_meanings",
+            "same_micro_interactions"
+        ]
+    },
+    "status_visibility": {
+        "always_visible": [
+            "xp_progress",
+            "coin_balance",
+            "heart_count"
+        ],
+        "visibility_style": "non_intrusive_overlay",
+        "update_behavior": "animated_micro_changes"
+    },
+    "focus_protection_system": {
+        "distractions_removed": [
+            "popups",
+            "celebration_screens",
+            "unnecessary_modals"
+        ],
+        "focus_enhancers": [
+            "dim_non_active_areas",
+            "center_weighted_content",
+            "soundless_feedback"
+        ]
+    },
+    "emotion_design": {
+        "goal": "reduce_anxiety_increase_control",
+        "methods": [
+            "clear_next_step_visibility",
+            "no_dead_ends",
+            "failure_feels_recoverable"
+        ]
+    },
+    "prototype_pitch_statement": "The interface is designed as a single continuous learning space rather than separate pages. Students move through explanations, quizzes, failures, and recovery without visual resets, reducing cognitive friction and improving focus. The UI remains consistent across all stages, creating a calm but engaging environment that supports sustained learning rather than short bursts of activity."
+}

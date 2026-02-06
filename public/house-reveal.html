@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Archive | Mythos Academy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #fff;
+            --secondary: #d6b26e;
+            /* Gold */
+            --bg-dark: #020316;
+            /* Deep Royal Blue */
+            --panel-bg: rgba(10, 14, 30, 0.85);
+            /* Glassy Dark Blue */
+            --theme-color: #800000;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Lato', sans-serif;
+            overflow-x: hidden;
+            cursor: auto;
+        }
+
+        /* --- HP HEADER STYLES (PRESERVED) --- */
+        .hp-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 120px;
+            z-index: 6000;
+            background-color: #0d121e;
+            font-family: 'Lato', sans-serif;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        .hp-header-top {
+            height: 70%;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: 0 40px;
+            background-color: #090c14;
+            box-sizing: border-box;
+        }
+
+        .hp-socials {
+            display: flex;
+            gap: 20px;
+            justify-self: start;
+        }
+
+        .hp-socials i {
+            font-size: 1.2rem;
+            color: #ccc;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .hp-socials i:hover {
+            color: #fff;
+        }
+
+        .hp-logo {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #d6b26e;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(214, 178, 110, 0.3);
+            cursor: pointer;
+            justify-self: center;
+            text-decoration: none !important;
+            border-bottom: none !important;
+        }
+
+        .hp-user-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            justify-self: end;
+        }
+
+        .hp-search {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 5px 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .hp-search input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            width: 150px;
+        }
+
+        .hp-search i {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .hp-nav-container {
+            height: 30%;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #0d121e;
+            border-top: 1px solid rgba(255, 255, 255, 0.25);
+            padding-top: 12px;
+            padding-bottom: 12px;
+            box-sizing: border-box;
+        }
+
+        .hp-nav {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .hp-nav-link {
+            text-decoration: none;
+            color: #ddd;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            position: relative;
+        }
+
+        .hp-nav-link:hover {
+            color: #fff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .hp-nav-link::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0%;
+            height: 2px;
+            background-color: #d6b26e;
+            transition: width 0.3s ease;
+        }
+
+        .hp-nav-link:hover::after {
+            width: 60%;
+        }
+
+
+        /* --- CINEMATIC HOUSE PROFILE --- */
+        #main-content {
+            margin-top: 120px;
+            min-height: 100vh;
+            position: relative;
+            background-color: var(--bg-dark);
+            /* Fallback */
+            overflow-x: hidden;
+            animation: fadeIn 2s ease-out;
+        }
+
+        /* Ambient Background Layers (No Mouse Parallax) */
+        .cinematic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-position: center;
+            background-size: cover;
+        }
+
+        /* 3. Hall (Static Base) */
+        .layer-hall {
+            z-index: 1;
+            /* House BG injected here */
+            filter: brightness(0.6) blur(2px);
+            /* Cinematic depth blur */
+            transform: scale(1.05);
+            /* Slight scale to avoid edges */
+        }
+
+        /* 1. Stars (Slow Movement) */
+        .layer-stars {
+            z-index: 2;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+            /* Subtle texture placeholder */
+            opacity: 0.6;
+            animation: panSlow 60s infinite linear alternate;
+        }
+
+        /* 2. Fog (Slower Movement) */
+        .layer-fog {
+            z-index: 3;
+            background: linear-gradient(to top, rgba(2, 3, 22, 1), rgba(2, 3, 22, 0.6), transparent);
+            animation: breatheFog 10s infinite ease-in-out;
+        }
+
+        /* Light Rays */
+        .layer-rays {
+            z-index: 4;
+            background: radial-gradient(circle at 50% 0%, rgba(214, 178, 110, 0.08), transparent 60%);
+            animation: pulseLight 8s infinite ease-in-out;
+        }
+
+        /* --- CONTENT STACKING --- */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            /* Above BG */
+            padding-bottom: 0px;
+            /* Footer handles padding */
+        }
+
+        /* Banner Section */
+        .house-banner-section {
+            height: 80vh;
+            /* Cinematic height */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            position: relative;
+        }
+
+        .static-crest {
+            width: 280px;
+            height: auto;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 0 40px rgba(214, 178, 110, 0.3));
+            animation: emblemPulse 6s infinite ease-in-out;
+        }
+
+        .house-title {
+            font-family: 'Cinzel', serif;
+            font-size: 6rem;
+            color: #fff;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            margin-bottom: 0.2em;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            background: linear-gradient(to bottom, #fff, #bbb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .house-motto {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-style: italic;
+            color: var(--secondary);
+            margin-bottom: 3rem;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+            letter-spacing: 0.05em;
+        }
+
+        .btn-continue {
+            padding: 20px 60px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-left: 1px solid var(--secondary);
+            border-right: 1px solid var(--secondary);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            transition: all 0.5s ease;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-continue:hover {
+            border-color: var(--secondary);
+            box-shadow: 0 0 40px rgba(214, 178, 110, 0.2);
+            background: rgba(214, 178, 110, 0.1);
+            text-shadow: 0 0 10px white;
+        }
+
+        /* --- HOUSE DETAILS: CARDS WITH DEPTH --- */
+        .profile-section {
+            padding: 120px 15%;
+            position: relative;
+        }
+
+        /* Gradient separator */
+        .profile-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 1px;
+            background: radial-gradient(circle, var(--secondary), transparent);
+            opacity: 0.5;
+            animation: shimmerDivider 5s infinite ease-in-out;
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 60px;
+            border-radius: 4px;
+            /* Crisp borders */
+            position: relative;
+        }
+
+        /* Depth effect borders */
+        .glass-panel::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            pointer-events: none;
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 40px;
+            letter-spacing: 0.2em;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .section-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #8fa1b3;
+            text-align: center;
+            margin-bottom: 60px;
+            font-style: italic;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .card-column h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            letter-spacing: 0.1em;
+        }
+
+        .card-list {
+            list-style: none;
+        }
+
+        .card-list li {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: #ccc;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-list li::before {
+            content: '◆';
+            color: var(--theme-color);
+            margin-right: 15px;
+            font-size: 0.8rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .detail-label {
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            color: #667;
+        }
+
+        .detail-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Members Grid */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .member-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.4s ease, border-color 0.4s ease;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .member-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: #eee;
+            margin-bottom: 10px;
+        }
+
+        .member-role {
+            font-size: 0.9rem;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* --- FOOTER (from previous) --- */
+        .hp-footer {
+            background: linear-gradient(#020316, #050827);
+            color: #d6d6d6;
+            padding: 60px 0;
+            font-family: Arial, sans-serif;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 20;
+        }
+
+        .footer-box {
+            max-width: 1400px;
+            margin: auto;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 50px;
+            background: #020316;
+            /* Ensure opacity */
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-links {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+
+        .footer-links a {
+            display: block;
+            margin-bottom: 12px;
+            color: #ffffff;
+            font-size: 14px;
+            text-decoration: none;
+            opacity: 0.9;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-logo {
+            text-align: right;
+        }
+
+        .footer-logo img {
+            max-width: 200px;
+        }
+
+        .hp-footer hr {
+            margin: 40px 0;
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .footer-bottom p {
+            max-width: 900px;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 14px;
+            color: #cfcfcf;
+        }
+
+        .footer-social {
+            margin-top: 25px;
+        }
+
+        .footer-social i {
+            font-size: 22px;
+            margin-right: 18px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .footer-social i:hover {
+            color: #fff;
+        }
+
+        /* --- KEYFRAMES --- */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes panSlow {
+            from {
+                transform: translateX(-20px);
+            }
+
+            to {
+                transform: translateX(20px);
+            }
+        }
+
+        @keyframes breatheFog {
+
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes pulseLight {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes emblemPulse {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 40px rgba(214, 178, 110, 0.3));
+                transform: scale(1);
+            }
+
+            50% {
+                filter: drop-shadow(0 0 60px rgba(214, 178, 110, 0.6));
+                transform: scale(1.02);
+            }
+        }
+
+        @keyframes shimmerDivider {
+
+            0%,
+            100% {
+                width: 60%;
+                opacity: 0.5;
+            }
+
+            50% {
+                width: 70%;
+                opacity: 0.8;
+            }
+        }
+
+        /* --- PROFILE SYSTEM --- */
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: 0.3s;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-icon:hover {
+            box-shadow: 0 0 15px rgba(214, 178, 110, 0.6);
+            transform: scale(1.05);
+            /* Slight grow */
+        }
+
+        .profile-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Profile Modal */
+        .profile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 7000;
+            display: none;
+            /* JS toggles this */
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .profile-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .profile-panel {
+            width: 400px;
+            background: #0d121e;
+            border: 1px solid var(--secondary);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .profile-overlay.active .profile-panel {
+            transform: translateY(0);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+        }
+
+        .profile-header h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--secondary);
+            margin: 0;
+        }
+
+        .close-profile {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .profile-form-group {
+            margin-bottom: 20px;
+        }
+
+        .profile-label {
+            display: block;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-family: 'Lato', sans-serif;
+        }
+
+        .profile-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #444;
+            padding: 10px;
+            color: #fff;
+            border-radius: 4px;
+            font-family: 'Lato', sans-serif;
+        }
+
+        .profile-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .profile-avatar-upload {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            margin: 0 auto 10px;
+            background-size: cover;
+            background-position: center;
+            background-image: url('https://www.w3schools.com/howto/img_avatar.png');
+            /* Default */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 12px;
+            background: var(--secondary);
+            color: #000;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-save:hover {
+            background: #fff;
+        }
+
+        /* --- Default Avatars Slider --- */
+        .avatar-scroll-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            width: 100%;
+        }
+
+        .default-avatars {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 10px 5px;
+            flex: 1;
+            scrollbar-width: none;
+            /* Firefox */
+            -ms-overflow-style: none;
+            /* IE 10+ */
+        }
+
+        .default-avatars::-webkit-scrollbar {
+            display: none;
+            /* Chrome/Safari */
+        }
+
+        .avatar-scroll-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #d6b26e;
+            color: #d6b26e;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .avatar-scroll-btn i {
+            /* Force icon visibility */
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+        }
+
+        .avatar-scroll-btn:hover {
+            background: #d6b26e;
+            color: #000;
+            box-shadow: 0 0 10px #d6b26e;
+        }
+
+        .default-avatar-option {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: 0.3s;
+            object-fit: cover;
+            background: #000;
+            flex-shrink: 0;
+        }
+
+        .default-avatar-option:hover {
+            border-color: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(214, 178, 110, 0.4);
+        }
+
+        .default-avatar-option {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: 0.3s;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .default-avatar-option:hover {
+            border-color: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(214, 178, 110, 0.4);
+        }
+
+        /* --- ARCHIVE STYLES --- */
+        .archive-intro {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: #dcdcdc;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 60px auto;
+        }
+
+        .cta-block {
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        /* Creed */
+        .creed-block {
+            margin: 80px 0;
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid rgba(214, 178, 110, 0.2);
+            border-bottom: 1px solid rgba(214, 178, 110, 0.2);
+            background: linear-gradient(90deg, transparent, rgba(214, 178, 110, 0.05), transparent);
+        }
+
+        .creed-text {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: #fff;
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 20px rgba(214, 178, 110, 0.4);
+        }
+
+        .creed-icon {
+            color: var(--secondary);
+            font-size: 1.5rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="hp-header">
+        <div class="hp-header-top">
+            <div class="hp-socials">
+                <i class="fab fa-youtube"></i>
+                <i class="fab fa-tiktok"></i>
+                <i class="fab fa-facebook-f"></i>
+                <i class="fab fa-instagram"></i>
+            </div>
+            <a href="/house-sorting" class="hp-logo">POWER HOUSE</a>
+            <div class="hp-user-actions">
+                <div class="hp-search">
+                    <input type="text" placeholder="Search">
+                    <i class="fas fa-search"></i>
+                </div>
+                <!-- Replaced old generic icon with Profile Icon -->
+                <div class="profile-icon" onclick="toggleProfile()">
+                    <!-- Default or User Avatar -->
+                    <img id="header-avatar" src="https://www.w3schools.com/howto/img_avatar.png" alt="Profile">
+                </div>
+            </div>
+        </div>
+        <div class="hp-nav-container">
+            <ul class="hp-nav">
+                <li><a href="#" class="hp-nav-link">News & Features <i class="fas fa-chevron-down"
+                            style="font-size: 0.6rem;"></i></a></li>
+                <li><a href="#" class="hp-nav-link">Quizzes & Puzzles <i class="fas fa-chevron-down"
+                            style="font-size: 0.6rem;"></i></a></li>
+                <li><a href="leaderboard.html" class="hp-nav-link">Leaderboard</a></li>
+                <li><a href="#" class="hp-nav-link">Discover <i class="fas fa-chevron-down"
+                            style="font-size: 0.6rem;"></i></a></li>
+                <li><a href="/house-sorting" class="hp-nav-link">POWER HOUSE Sorting</a></li>
+                <li><a href="#" class="hp-nav-link">Portrait Maker</a></li>
+                <li><a href="#" class="hp-nav-link">Patronus Experience</a></li>
+                <li><a href="#" class="hp-nav-link">Fact Files</a></li>
+                <li><a href="#" class="hp-nav-link">Shop</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main id="main-content">
+
+        <!-- CINEMATIC BACKGROUND LAYERS -->
+        <div class="cinematic-bg">
+            <div class="layer layer-hall"></div> <!-- Base Image -->
+            <div class="layer layer-stars"></div> <!-- Slow Stars -->
+            <div class="layer layer-fog"></div> <!-- Fog Overlay -->
+            <div class="layer layer-rays"></div> <!-- Light Rays -->
+        </div>
+
+        <div class="content-wrapper">
+            <!-- BANNER -->
+            <section class="house-banner-section">
+                <div class="banner-content">
+                    <img src="" alt="House Crest" id="crest-image" class="static-crest">
+                    <h1 class="house-title" id="house-name">HOUSE NAME</h1>
+                    <p class="house-motto" id="house-motto">"House Motto"</p>
+                    <button class="btn-continue"
+                        onclick="document.getElementById('archive-start').scrollIntoView({behavior: 'smooth'})">
+                        Enter Archives
+                    </button>
+                    <button class="btn-continue"
+                        style="margin-left: 20px; background: linear-gradient(135deg, #4CAF50, #2E7D32); border-color: #4CAF50;"
+                        onclick="window.top.location.href='/learn'">
+                        🚀 Continue to Learning
+                    </button>
+                </div>
+            </section>
+
+            <!-- ARCHIVE CONTENT -->
+            <section class="profile-section" id="archive-start">
+                <div class="glass-panel">
+
+                    <!-- SECTION 1: INTRODUCTION -->
+                    <div class="archive-block">
+                        <h2 class="section-title">The House Archives</h2>
+                        <p class="archive-intro" id="house-desc">
+                            Loading scroll...
+                        </p>
+                    </div>
+
+                    <!-- SECTION 2: TRAITS & SECTION 3: ELEMENT -->
+                    <div class="details-grid">
+                        <div class="card-column">
+                            <h3>Traits & Values</h3>
+                            <ul class="card-list" id="traits-list">
+                                <!-- JS Populated -->
+                            </ul>
+                        </div>
+                        <div class="card-column">
+                            <h3>Elemental Alignment</h3>
+                            <div class="detail-row">
+                                <span class="detail-label">Element</span>
+                                <span class="detail-value" id="house-element">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Colors</span>
+                                <span class="detail-value" id="house-colors">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Symbol</span>
+                                <span class="detail-value" id="house-symbol">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4 & 5: STRENGTHS & CHALLENGES -->
+                    <div class="details-grid" style="margin-top: 60px;">
+                        <div class="card-column">
+                            <h3>Strengths</h3>
+                            <ul class="card-list" id="strengths-list">
+                                <!-- JS Populated -->
+                            </ul>
+                        </div>
+                        <div class="card-column">
+                            <h3>Challenges</h3>
+                            <ul class="card-list" id="challenges-list">
+                                <!-- JS Populated -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 6: HOUSE CREED -->
+                    <div class="creed-block">
+                        <div class="creed-content">
+                            <i class="fas fa-quote-left creed-icon"></i>
+                            <h2 class="creed-text" id="house-creed">"Power is claimed, never given."</h2>
+                            <i class="fas fa-quote-right creed-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 7: LEGACY MEMBERS -->
+                    <div class="archive-block">
+                        <h2 class="section-title">Notable Legacy</h2>
+                        <p class="section-subtitle">Legends who shaped our history.</p>
+                        <div class="members-grid" id="members-grid">
+                            <!-- JS Populated -->
+                        </div>
+                    </div>
+
+                    <!-- SECTION 8: CALL TO ACTION -->
+                    <div class="cta-block">
+                        <button class="btn-continue" onclick="toggleProfile()">Update My Wizard Profile</button>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="hp-footer">
+        <div class="footer-box">
+            <div class="footer-top">
+                <div class="footer-links">
+                    <div class="link-column">
+                        <a href="#">Cookie Settings</a>
+                        <a href="#">Press</a>
+                    </div>
+                    <div class="link-column">
+                        <a href="#">FAQs</a>
+                        <a href="#">Terms & Cond.</a>
+                        <a href="#">Ad Choices</a>
+                    </div>
+                    <div class="link-column">
+                        <a href="#">Privacy & Cookies</a>
+                        <a href="#">Children’s Privacy</a>
+                        <a href="#">Legals</a>
+                    </div>
+                    <a href="#">Starting POWER HOUSE</a>
+                </div>
+                <div class="footer-logo">
+                    <!-- Text Fallback for Logo -->
+                    <h2 style="font-family: 'Cinzel', serif; color: #fff; font-size: 2rem; text-transform: uppercase;">
+                        POWER HOUSE</h2>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="footer-bottom">
+                <p>© POWER HOUSE DIGITAL 2026</p>
+                <p>Looking for POWER HOUSE? POWERHOUSE.com is the official home of POWER HOUSE, Fantastic Beasts,
+                    and the POWER HOUSE, formerly known as POWER HOUSE.</p>
+                <p>Brought to you by POWER HOUSE Digital and its parent company Warner Bros. Entertainment Inc.,
+                    delivering the latest news and official products from the POWER HOUSE and our partners.</p>
+                <p>All characters and elements © & TM Warner Bros. Entertainment Inc. Publishing Rights © J.K. Rowling.
+                </p>
+
+                <div class="footer-social">
+                    <i class="fab fa-youtube"></i>
+                    <i class="fab fa-tiktok"></i>
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-instagram"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- PROFILE MODAL -->
+    <div class="profile-overlay" id="profile-modal">
+        <div class="profile-panel">
+            <div class="close-profile" onclick="toggleProfile()"><i class="fas fa-times"></i></div>
+            <div class="profile-header">
+                <h2>Wizard Profile</h2>
+            </div>
+
+            <div class="profile-avatar-upload">
+                <div class="avatar-preview" id="preview-avatar"></div>
+
+                <!-- Default Avatars -->
+                <!-- Default Avatars Slider -->
+                <div class="avatar-scroll-wrapper">
+                    <button class="avatar-scroll-btn" onclick="scrollAvatars(-1)"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <div class="default-avatars" id="avatar-list">
+                        <!-- Wizard 1 -->
+                        <img src="https://www.w3schools.com/howto/img_avatar.png" class="default-avatar-option"
+                            onclick="selectDefaultAvatar(this.src)" title="Wizard 1">
+                        <!-- Wizard 2 -->
+                        <img src="https://www.w3schools.com/howto/img_avatar2.png" class="default-avatar-option"
+                            onclick="selectDefaultAvatar(this.src)" title="Wizard 2">
+                        <!-- Animals -->
+                        <img src="owl.png" class="default-avatar-option" onclick="selectDefaultAvatar(this.src)"
+                            title="Owl">
+                        <img src="pet-cat.png" class="default-avatar-option" onclick="selectDefaultAvatar(this.src)"
+                            title="Cat">
+                        <img src="pet-toad.png" class="default-avatar-option" onclick="selectDefaultAvatar(this.src)"
+                            title="Toad">
+                        <!-- House Crests -->
+                        <img src="CRIMSON.png" class="default-avatar-option" onclick="selectDefaultAvatar(this.src)"
+                            title="Crimson">
+                        <img src="SLYTHERIN.png" class="default-avatar-option" onclick="selectDefaultAvatar(this.src)"
+                            title="Slytherin">
+                        <img src="AMBER.png" class="default-avatar-option" onclick="selectDefaultAvatar(this.src)"
+                            title="Amber">
+                        <img src="SAPPHIRE.png" class="default-avatar-option" onclick="selectDefaultAvatar(this.src)"
+                            title="Sapphire">
+                    </div>
+                    <button class="avatar-scroll-btn" onclick="scrollAvatars(1)"><i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+
+                <!-- HIDDEN Base64 Storage -->
+                <input type="hidden" id="p-avatar-base64">
+
+                <!-- FILE INPUT -->
+                <input type="file" id="p-avatar-file" class="profile-input" accept="image/*"
+                    onchange="handleAvatarUpload(this)">
+                <small style="color:#666; font-size:0.8rem; display:block; margin-top:5px;">Upload a profile
+                    image</small>
+            </div>
+
+            <div class="profile-form-group">
+                <label class="profile-label">Name</label>
+                <input type="text" id="p-name" class="profile-input" placeholder="Your Name">
+            </div>
+
+            <div class="profile-form-group">
+                <label class="profile-label">Email</label>
+                <input type="text" id="p-email" class="profile-input" placeholder="owl@powerhouse.edu">
+            </div>
+
+            <div class="profile-form-group">
+                <label class="profile-label">House</label>
+                <input type="text" id="p-house" class="profile-input" placeholder="Sorted House" readonly
+                    style="opacity:0.6; cursor:not-allowed;">
+            </div>
+
+            <button class="btn-save" onclick="saveProfile()">Save Changes</button>
+            <button class="btn-save" onclick="signOut()"
+                style="background-color: #800000; margin-top: 10px; border: 1px solid #ff5555;">Sign Out</button>
+            <button class="btn-save" onclick="resetSorting()"
+                style="background-color: #444; margin-top: 10px; border: 1px solid #888; font-size: 0.85rem;">Reset House Sorting (Debug)</button>
+        </div>
+    </div>
+
+    <script>
+        const houseData = {
+            crimson: {
+                name: "CRIMSON",
+                motto: "Bravery through Fire",
+                description: "Crimson represents courage, action, and moral strength. Its members rise in moments of danger and lead through conviction. They believe honor is proven by choice, not reward.",
+                traits: ["Bravery", "Determination", "Passion", "Leadership", "Loyalty"],
+                element: "Fire",
+                colors: "Crimson Red & Gold",
+                symbol: "Flame Lion",
+                creed: "Stand when others fall.",
+                strengths: ["Fearless leadership", "High morale", "Strong emotional drive"],
+                challenges: ["Impulsiveness", "Emotional intensity"],
+                members: ["The Flame Warden", "Aria of the Ash", "Kaelen Emberforge"],
+                color: "#ff0000",
+                glow: "#ff3333",
+                crest: "CRIMSON.png",
+                bg: "crimson_bg.png"
+            },
+            slytherin: {
+                name: "SLYTHERIN",
+                motto: "Mastery through Intellect",
+                description: "Slytherin values ambition, strategy, and precision. Its members shape destiny through foresight and discipline. Power is not inherited — it is claimed.",
+                traits: ["Ambition", "Cunning", "Strategy", "Resourcefulness", "Leadership"],
+                element: "Water",
+                colors: "Emerald & Silver",
+                symbol: "Serpent",
+                creed: "Power is claimed, never given.",
+                strengths: ["Strategic brilliance", "Adaptability", "Emotional control"],
+                challenges: ["Excessive secrecy", "Distrust", "Pride"],
+                members: ["The Emerald Shade", "Salazar Slytherin", "Severus Snape"],
+                color: "#00ff33",
+                glow: "#00ff44",
+                crest: "SLYTHERIN.png",
+                bg: "slytherin_bg.png"
+            },
+            amber: {
+                name: "AMBER",
+                motto: "Wisdom through Balance",
+                description: "Amber stands for harmony between mind and heart. Its members seek understanding before action and clarity before conflict.",
+                traits: ["Wisdom", "Patience", "Insight", "Empathy", "Balance"],
+                element: "Light",
+                colors: "Amber Gold & Ivory",
+                symbol: "Phoenix Sigil",
+                creed: "All power begins with understanding.",
+                strengths: ["Emotional intelligence", "Sound judgment", "Mediation ability"],
+                challenges: ["Overthinking", "Self-sacrifice", "Hesitation"],
+                members: ["The Luminary Monk", "Helga Hufflepuff", "Newt Scamander"],
+                color: "#ffaa00",
+                glow: "#ffcc00",
+                crest: "AMBER.png",
+                bg: "amber_bg.png"
+            },
+            sapphire: {
+                name: "SAPPHIRE",
+                motto: "Truth through Knowledge",
+                description: "Sapphire pursues learning, innovation, and discovery. Its members believe knowledge is the highest form of magic.",
+                traits: ["Intelligence", "Curiosity", "Creativity", "Logic", "Innovation"],
+                element: "Air",
+                colors: "Sapphire Blue & Bronze",
+                symbol: "Owl",
+                creed: "Knowledge is the purest form of power.",
+                strengths: ["Analytical excellence", "Innovation", "Strategic foresight"],
+                challenges: ["Emotional detachment", "Isolation", "Over-analysis"],
+                members: ["The Astral Scholar", "Rowena Ravenclaw", "Luna Lovegood"],
+                color: "#0066ff",
+                glow: "#0099ff",
+                crest: "SAPPHIRE.png",
+                bg: "sapphire_bg.png"
+            }
+        };
+
+        // --- INIT ---
+        window.onload = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            // Capture userId passed from Duolingo clone
+            const passedUserId = urlParams.get('userId');
+            if (passedUserId) {
+                localStorage.setItem('firebaseUserId', passedUserId);
+            }
+
+            // Default to Crimson if no param, but also handle case-insensitive
+            let houseKey = (urlParams.get('house') || 'crimson').toLowerCase();
+            if (!houseData[houseKey]) houseKey = 'crimson';
+
+            // Sync state for dynamic back-navigation
+            localStorage.setItem('userHouse', houseKey);
+
+            setupProfile(houseData[houseKey]);
+        };
+
+        function setupProfile(house) {
+            const root = document.documentElement;
+            root.style.setProperty('--theme-color', house.color);
+            root.style.setProperty('--theme-glow', house.glow);
+
+            // Banner
+            document.getElementById('crest-image').src = house.crest;
+            document.getElementById('house-name').textContent = house.name;
+            document.getElementById('house-motto').textContent = `"${house.motto}"`;
+            document.querySelector('.layer-hall').style.backgroundImage = `url('${house.bg}')`;
+
+            // Description
+            document.getElementById('house-desc').textContent = house.description;
+
+            // Traits
+            fillList('traits-list', house.traits);
+            // Strengths
+            fillList('strengths-list', house.strengths);
+            // Challenges
+            fillList('challenges-list', house.challenges);
+
+            // Details
+            document.getElementById('house-element').textContent = house.element;
+            document.getElementById('house-colors').textContent = house.colors;
+            document.getElementById('house-symbol').textContent = house.symbol;
+
+            // Creed
+            document.getElementById('house-creed').textContent = `"${house.creed}"`;
+
+            // Members
+            const membersGrid = document.getElementById('members-grid');
+            membersGrid.innerHTML = '';
+            house.members.forEach(member => {
+                const card = document.createElement('div');
+                card.className = 'member-card';
+                card.innerHTML = `
+                    <div class="member-name">${member}</div>
+                    <div class="member-role">Legend</div>
+                `;
+                membersGrid.appendChild(card);
+            });
+
+            // Auto-fill house in profile if visiting a house page
+            const savedData = JSON.parse(localStorage.getItem('userProfile') || '{}');
+            // We just read for now
+            loadProfile();
+        }
+
+        function fillList(id, items) {
+            const list = document.getElementById(id);
+            if (!list || !items) return;
+            list.innerHTML = '';
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                list.appendChild(li);
+            });
+        }
+
+        // --- PROFILE LOGIC ---
+        function toggleProfile() {
+            const modal = document.getElementById('profile-modal');
+            modal.classList.toggle('active');
+            if (modal.classList.contains('active')) {
+                loadProfile();
+            }
+        }
+
+        function updateAvatarPreview(url) {
+            if (!url) url = 'https://www.w3schools.com/howto/img_avatar.png';
+            document.getElementById('preview-avatar').style.backgroundImage = `url('${url}')`;
+        }
+
+        // Handle Default Selection
+        function selectDefaultAvatar(url) {
+            document.getElementById('p-avatar-base64').value = url;
+            updateAvatarPreview(url);
+            // Clear file input so it doesn't look like we're uploading something
+            document.getElementById('p-avatar-file').value = "";
+        }
+
+        // Scroll Logic
+        function scrollAvatars(direction) {
+            const list = document.getElementById('avatar-list');
+            const scrollAmount = 150;
+            list.scrollLeft += direction * scrollAmount;
+        }
+
+        // Handle File Upload
+        function handleAvatarUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const base64 = e.target.result;
+                    // Store to hidden input
+                    document.getElementById('p-avatar-base64').value = base64;
+                    // Update preview
+                    updateAvatarPreview(base64);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveProfile() {
+            const base64 = document.getElementById('p-avatar-base64').value;
+
+            const data = {
+                name: document.getElementById('p-name').value,
+                email: document.getElementById('p-email').value,
+                avatar: base64,
+                house: document.getElementById('p-house').value
+            };
+            localStorage.setItem('userProfile', JSON.stringify(data));
+
+            // Update Header Immediate
+            const avatarUrl = data.avatar || 'https://www.w3schools.com/howto/img_avatar.png';
+            document.getElementById('header-avatar').src = avatarUrl;
+
+            toggleProfile(); // Close
+        }
+
+        function loadProfile() {
+            const data = JSON.parse(localStorage.getItem('userProfile') || '{}');
+
+            if (data.name) document.getElementById('p-name').value = data.name;
+            if (data.email) document.getElementById('p-email').value = data.email;
+
+            // Handle avatar
+            if (data.avatar) {
+                document.getElementById('p-avatar-base64').value = data.avatar;
+                updateAvatarPreview(data.avatar);
+                document.getElementById('header-avatar').src = data.avatar;
+            } else {
+                document.getElementById('p-avatar-base64').value = "";
+                updateAvatarPreview("");
+            }
+
+            if (data.house) {
+                document.getElementById('p-house').value = data.house;
+            } else {
+                // Try to guess from URL if not set
+                const urlParams = new URLSearchParams(window.location.search);
+                const houseKey = urlParams.get('house');
+                if (houseKey) document.getElementById('p-house').value = houseKey.toUpperCase();
+            }
+        }
+
+        // SIGN OUT
+        function signOut() {
+            if (confirm("Are you sure you want to sign out? This will clear your saved profile data.")) {
+                localStorage.removeItem('userProfile');
+                // Optional: Clear sorted house too if "signing out" means full reset
+                // localStorage.removeItem('userHouse'); 
+
+                window.location.href = '/house-sorting';
+            }
+        }
+
+        // RESET SORTING (Debug Feature)
+        function resetSorting() {
+            if (confirm("This will clear your house assignment and let you go through the sorting ceremony again. Continue?")) {
+                // Clear house data from localStorage
+                localStorage.removeItem('userHouse');
+                localStorage.removeItem('userHouseName');
+                localStorage.removeItem('sortingScores');
+                
+                // Clear from Firebase if user ID exists
+                const userId = localStorage.getItem('firebaseUserId');
+                if (userId) {
+                    const updates = {};
+                    updates[`users/${userId}/house`] = null;
+                    updates[`userProgress/${userId}/house`] = null;
+                    
+                    // Using Firebase database reference
+                    if (typeof firebase !== 'undefined' && firebase.database) {
+                        firebase.database().ref().update(updates)
+                            .then(() => {
+                                alert("House sorting reset! Redirecting to sorting ceremony...");
+                                window.location.href = '/house-sorting';
+                            })
+                            .catch((error) => {
+                                console.error("Error clearing Firebase:", error);
+                                alert("House sorting reset locally! Redirecting to sorting ceremony...");
+                                window.location.href = '/house-sorting';
+                            });
+                    } else {
+                        alert("House sorting reset! Redirecting to sorting ceremony...");
+                        window.location.href = '/house-sorting';
+                    }
+                } else {
+                    alert("House sorting reset! Redirecting to sorting ceremony...");
+                    window.location.href = '/house-sorting';
+                }
+            }
+        }
+
+        // Load header avatar on init
+        loadProfile();
+    </script>
+</body>
+
+</html>

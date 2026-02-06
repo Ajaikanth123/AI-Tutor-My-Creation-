@@ -1,0 +1,91 @@
+{
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/actions/*": [
+        "./backend/actions/*"
+      ],
+      "@/services/*": [
+        "./backend/services/*"
+      ],
+      "@/db/*": [
+        "./backend/db/*"
+      ],
+      "@/components/*": [
+        "./frontend/components/*"
+      ],
+      "@/hooks/*": [
+        "./frontend/hooks/*"
+      ],
+      "@/contexts/*": [
+        "./frontend/contexts/*"
+      ],
+      "@/config/*": [
+        "./frontend/config/*"
+      ],
+      "@/config": [
+        "./frontend/config/index.ts"
+      ],
+      "@/store/*": [
+        "./frontend/store/*"
+      ],
+      "@/lib/*": [
+        "./shared/lib/*"
+      ],
+      "@/types/*": [
+        "./shared/types/*"
+      ],
+      "@/types": [
+        "./shared/types/index.ts"
+      ],
+      "@/constants": [
+        "./shared/constants.ts"
+      ],
+      "@/backend/*": [
+        "./backend/*"
+      ],
+      "@/frontend/*": [
+        "./frontend/*"
+      ],
+      "@/shared/*": [
+        "./shared/*"
+      ],
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    "backend/**/*.ts",
+    "frontend/**/*.tsx",
+    "shared/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

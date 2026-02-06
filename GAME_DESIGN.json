@@ -1,0 +1,131 @@
+{
+    "platform_type": "learning_platform",
+    "prototype_stage": "early_pitch",
+    "core_loop": {
+        "entry_point": "quests",
+        "flow": [
+            "complete_quest",
+            "earn_xp_and_coins",
+            "spend_coins_on_resources",
+            "attempt_quiz",
+            "lose_or_retain_hearts",
+            "recover_hearts",
+            "return_to_quests"
+        ]
+    },
+    "resources": {
+        "xp": {
+            "type": "progression",
+            "earned_by": [
+                "completing_explanation_quests",
+                "completing_quizzes",
+                "fixing_wrong_answers"
+            ],
+            "used_for": [
+                "level_up",
+                "unlock_harder_quests"
+            ],
+            "not_spendable": true
+        },
+        "coins": {
+            "type": "currency",
+            "earned_by": [
+                "quest_completion",
+                "quiz_success",
+                "revision_after_failure"
+            ],
+            "used_for": [
+                "buy_hearts",
+                "buy_hints",
+                "buy_retry_passes"
+            ]
+        },
+        "hearts": {
+            "type": "quiz_lives",
+            "max_limit": 5,
+            "consumed_by": [
+                "starting_quiz",
+                "wrong_quiz_answer"
+            ],
+            "recovery_methods": [
+                "wait_for_cooldown",
+                "complete_revision_quest",
+                "spend_coins"
+            ]
+        }
+    },
+    "quests": {
+        "types": [
+            {
+                "id": "concept_explanation",
+                "description": "Explain or arrange steps of a concept",
+                "rewards": {
+                    "xp": "medium",
+                    "coins": "medium"
+                }
+            },
+            {
+                "id": "quiz_challenge",
+                "description": "Answer concept-based quiz questions",
+                "rewards": {
+                    "xp": "high",
+                    "coins": "high"
+                }
+            },
+            {
+                "id": "revision_quest",
+                "description": "Fix previously wrong or weak concepts",
+                "rewards": {
+                    "xp": "medium",
+                    "coins": "bonus",
+                    "heart_refund": true
+                }
+            }
+        ]
+    },
+    "quiz_rules": {
+        "heart_cost_per_attempt": 1,
+        "wrong_answer_penalty": {
+            "heart_loss": 1
+        },
+        "failure_behavior": {
+            "unlock_revision_quest": true,
+            "retry_requires": [
+                "heart",
+                "retry_pass"
+            ]
+        }
+    },
+    "store": {
+        "items": [
+            {
+                "item": "heart",
+                "cost_in_coins": 20
+            },
+            {
+                "item": "hint",
+                "cost_in_coins": 10,
+                "usage_limit_per_quiz": 1
+            },
+            {
+                "item": "retry_pass",
+                "cost_in_coins": 30
+            }
+        ]
+    },
+    "learning_refund_system": {
+        "enabled": true,
+        "condition": "fail_quiz_then_complete_revision_quest",
+        "reward": {
+            "heart_refund": 1,
+            "coin_bonus": "small"
+        }
+    },
+    "design_principles": [
+        "effort_over_login",
+        "failure_leads_to_learning",
+        "currency_requires_decision",
+        "no_hard_learning_blocks"
+    ],
+    "pitch_summary": "Students earn XP and coins by completing learning quests. XP tracks mastery and unlocks progress, while coins are used strategically to manage quiz attempts through hearts, hints, and retries. When students fail, they are encouraged to revise concepts to recover resources, creating a continuous learning loop that rewards effort, understanding, and improvement."
+}
